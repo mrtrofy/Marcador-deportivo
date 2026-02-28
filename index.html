@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Vueltas - Estadio</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+            --accent: #10b981;
+            --progress-bg: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .card {
+            background: var(--card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border);
+        }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+
+        input {
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+        }
+
+        input:disabled {
+            background-color: #f1f5f9;
+            cursor: not-allowed;
+        }
+
+        button {
+            width: 100%;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 8px;
+            background-color: var(--primary);
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        button:disabled {
+            background-color: #cbd5e1;
+            cursor: not-allowed;
+        }
+
+        /* Progreso */
+        .progress-container {
+            margin: 1rem 0;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background-color: var(--progress-bg);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--accent);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .stat-box {
+            background: #eff6ff;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        .stat-value {
+            display: block;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748b;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 0.75rem;
+            border-bottom: 2px solid var(--border);
+            color: #64748b;
+            font-size: 0.85rem;
+        }
+
+        td {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.95rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #94a3b8;
+            padding: 2rem;
+        }
+
+        .btn-reset {
+            background-color: #ef4444;
+            margin-top: 1rem;
+        }
+
+        .btn-reset:hover {
+            background-color: #dc2626;
+        }
+
+        .goal-met {
+            color: var(--accent);
+            font-weight: bold;
+            text-align: center;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        @media (max-width: 480px) {
+            .input-group {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Track Master Pro</h1>
+        <p>Registro de vueltas con objetivo</p>
+    </header>
+
+    <!-- Configuración del Objetivo -->
+    <div class="card">
+        <div class="field">
+            <label for="objetivo">Número de vueltas objetivo</label>
+            <input type="number" id="objetivo" placeholder="Ej: 10" min="1" onchange="actualizarObjetivo()">
+        </div>
+    </div>
+
+    <!-- Formulario de Entrada -->
+    <div class="card">
+        <div class="input-group">
+            <div class="field">
+                <label for="distancia">Distancia de esta vuelta (m)</label>
+                <input type="number" id="distancia" placeholder="Ej: 400" min="1">
+            </div>
+            <div class="field">
+                <label for="tiempo">Tiempo de esta vuelta (seg)</label>
+                <input type="number" id="tiempo" placeholder="Ej: 75" min="1">
+            </div>
+        </div>
+        <button id="btn-add" onclick="registrarVuelta()">Añadir Vuelta</button>
+        
+        <div class="progress-container">
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
+                <span>Progreso del objetivo</span>
+                <span id="progress-text">0 / 0 vueltas</span>
+            </div>
+            <div class="progress-bar">
+                <div id="progress-fill" class="progress-fill"></div>
+            </div>
+            <p id="goal-msg" class="goal-met">¡Objetivo completado!</p>
+        </div>
+    </div>
+
+    <!-- Resumen Total -->
+    <div class="card" id="resumen-card" style="display: none;">
+        <div class="stats-grid">
+            <div class="stat-box">
+                <span class="stat-label">Total Tiempo</span>
+                <span class="stat-value" id="total-tiempo">0s</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">Total Distancia</span>
+                <span class="stat-value" id="total-distancia">0m</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">Ritmo Promedio</span>
+                <span class="stat-value" id="promedio-ritmo">0s</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">Vueltas Restantes</span>
+                <span class="stat-value" id="vueltas-restantes">0</span>
+            </div>
+        </div>
+        <button class="btn-reset" onclick="reiniciar()">Reiniciar Sesión</button>
+    </div>
+
+    <!-- Listado de Vueltas -->
+    <div class="card">
+        <h2 style="font-size: 1.1rem; margin-bottom: 1rem;">Detalle de Vueltas</h2>
+        <div id="tabla-container">
+            <p class="empty-state">No hay vueltas registradas aún.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    let vueltas = [];
+    let objetivoVueltas = 0;
+
+    function actualizarObjetivo() {
+        objetivoVueltas = parseInt(document.getElementById('objetivo').value) || 0;
+        actualizarInterfaz();
+    }
+
+    function registrarVuelta() {
+        const inputDistancia = document.getElementById('distancia');
+        const inputTiempo = document.getElementById('tiempo');
+        const inputObjetivo = document.getElementById('objetivo');
+        
+        const d = parseFloat(inputDistancia.value);
+        const t = parseFloat(inputTiempo.value);
+
+        if (!objetivoVueltas || objetivoVueltas <= 0) {
+            alert("Primero define un número de vueltas objetivo.");
+            inputObjetivo.focus();
+            return;
+        }
+
+        if (!d || !t || d <= 0 || t <= 0) {
+            alert("Por favor, introduce distancia y tiempo válidos.");
+            return;
+        }
+
+        const nuevaVuelta = {
+            id: vueltas.length + 1,
+            distancia: d,
+            tiempo: t
+        };
+
+        vueltas.push(nuevaVuelta);
+        
+        // Bloquear el input de objetivo una vez que empieza la sesión
+        inputObjetivo.disabled = true;
+
+        actualizarInterfaz();
+        
+        // Limpiar inputs
+        inputDistancia.value = '';
+        inputTiempo.value = '';
+        inputDistancia.focus();
+
+        if (vueltas.length >= objetivoVueltas) {
+            document.getElementById('btn-add').disabled = true;
+            document.getElementById('goal-msg').style.display = 'block';
+        }
+    }
+
+    function actualizarInterfaz() {
+        const container = document.getElementById('tabla-container');
+        const resumen = document.getElementById('resumen-card');
+        const progressFill = document.getElementById('progress-fill');
+        const progressText = document.getElementById('progress-text');
+        
+        // Actualizar barra de progreso
+        const porcentaje = objetivoVueltas > 0 ? (vueltas.length / objetivoVueltas) * 100 : 0;
+        progressFill.style.width = Math.min(porcentaje, 100) + '%';
+        progressText.innerText = `${vueltas.length} / ${objetivoVueltas} vueltas`;
+
+        if (vueltas.length === 0) {
+            container.innerHTML = '<p class="empty-state">No hay vueltas registradas aún.</p>';
+            resumen.style.display = 'none';
+            return;
+        }
+
+        resumen.style.display = 'block';
+
+        let totalT = 0;
+        let totalD = 0;
+        
+        let html = `
+            <table>
+                <thead>
+                    <tr>
+                        <th># Vuelta</th>
+                        <th>Distancia</th>
+                        <th>Tiempo</th>
+                        <th>Ritmo (s/m)</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+        vueltas.forEach(v => {
+            totalT += v.tiempo;
+            totalD += v.distancia;
+            const ritmo = (v.tiempo / v.distancia).toFixed(2);
+            html += `
+                <tr>
+                    <td>Vuelta ${v.id}</td>
+                    <td>${v.distancia} m</td>
+                    <td>${v.tiempo} s</td>
+                    <td>${ritmo}</td>
+                </tr>
+            `;
+        });
+
+        html += '</tbody></table>';
+        container.innerHTML = html;
+
+        // Actualizar estadísticas
+        document.getElementById('total-tiempo').innerText = formatearTiempo(totalT);
+        document.getElementById('total-distancia').innerText = totalD + 'm';
+        document.getElementById('vueltas-restantes').innerText = Math.max(0, objetivoVueltas - vueltas.length);
+        document.getElementById('promedio-ritmo').innerText = (totalT / vueltas.length).toFixed(1) + 's/vta';
+    }
+
+    function formatearTiempo(segundos) {
+        if (segundos < 60) return segundos + 's';
+        const m = Math.floor(segundos / 60);
+        const s = Math.round(segundos % 60);
+        return `${m}m ${s}s`;
+    }
+
+    function reiniciar() {
+        if (confirm("¿Seguro que quieres borrar todos los datos y empezar un nuevo objetivo?")) {
+            vueltas = [];
+            objetivoVueltas = 0;
+            document.getElementById('objetivo').value = '';
+            document.getElementById('objetivo').disabled = false;
+            document.getElementById('btn-add').disabled = false;
+            document.getElementById('goal-msg').style.display = 'none';
+            actualizarInterfaz();
+        }
+    }
+</script>
+
+</body>
+</html>
